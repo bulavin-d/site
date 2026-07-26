@@ -23,6 +23,7 @@ function showPanel(email) {
     loadCustomButtons();
     loadConcertsAdmin();
     loadPlatformsAdmin();
+    bindSceneControls();   /* всегда — не зависит от наличия WebGL */
     initScenePreview();
 }
 async function handleLogin() {
@@ -77,9 +78,23 @@ async function saveContent(key, value, statusId) {
             if (insErr) throw insErr;
         }
         if (statusId) setStatus(statusId, '✓ СОХРАНЕНО', 'ok');
-    } catch (e) { if (statusId) setStatus(statusId, 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { if (statusId) setStatus(statusId, 'ОШИБКА: ' + _errText(e), 'err'); }
 }
+/* понятный текст вместо сырого «TypeError: Load failed» */
+function _errText(e) {
+    const m = (e && e.message) ? e.message : String(e);
+    if (/load failed|failed to fetch|networkerror|network request failed/i.test(m))
+        return 'НЕТ СВЯЗИ С БАЗОЙ. Проверь интернет/VPN и что админка открыта по адресу сайта (http/https), а не как локальный файл.';
+    return m;
+}
+/* Пишем ВСЕ ключи ОДНИМ запросом (upsert). Раньше было до 2 запросов на ключ подряд —
+   на 20+ ключах это 40 round-trip'ов, и любой обрыв ронял всё сохранение («Load failed»).
+   Если upsert недоступен (например, политика RLS без INSERT) — откатываемся на старый путь. */
 async function _saveMulti(rows) {
+    if (!rows.length) return;
+    const { error } = await _supabase.from('site_content').upsert(rows, { onConflict: 'key' });
+    if (!error) return;
+    console.warn('[ADMIN] upsert не прошёл, пишу по одному:', error.message);
     for (const { key, value } of rows) {
         const { data: updated, error: upErr } = await _supabase
             .from('site_content').update({ value }).eq('key', key).select();
@@ -169,7 +184,7 @@ async function saveAllLinks() {
     try {
         await _saveMulti(rows);
         setStatus('linksStatus', '✓ СОХРАНЕНО', 'ok');
-    } catch (e) { setStatus('linksStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('linksStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 
 /* ── ТЕМА САЙТА (Фаза 6) ──────────────────────── */
@@ -194,7 +209,7 @@ async function saveTheme() {
             { key: 'theme_text', value: g('themeText') },
         ]);
         setStatus('themeStatus', '✓ СОХРАНЕНО — обнови сайт (Ctrl+Shift+R)', 'ok');
-    } catch (e) { setStatus('themeStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('themeStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 async function resetTheme() {
     setStatus('themeStatus', 'СБРОС...', 'busy');
@@ -202,7 +217,7 @@ async function resetTheme() {
         await _saveMulti(['theme_accent', 'theme_bg', 'theme_text'].map(key => ({ key, value: '' })));
         loadThemeControls({});
         setStatus('themeStatus', '✓ ВЕРНУЛ ДЕФОЛТ — обнови сайт', 'ok');
-    } catch (e) { setStatus('themeStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('themeStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 
 /* ── SEO (Фаза 7) ─────────────────────────────── */
@@ -216,7 +231,7 @@ async function saveSeo() {
             { key: 'og_image_url', value: g('fieldOgImage') },
         ]);
         setStatus('seoStatus', '✓ СОХРАНЕНО — обнови сайт (Ctrl+Shift+R)', 'ok');
-    } catch (e) { setStatus('seoStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('seoStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 
 /* ── ТЕКСТЫ ИНТЕРФЕЙСА (ui_*) ─────────────────── */
@@ -242,7 +257,7 @@ async function saveAllTexts() {
     try {
         await _saveMulti(rows);
         setStatus('uiTextStatus', '✓ СОХРАНЕНО — обнови сайт (Ctrl+Shift+R)', 'ok');
-    } catch (e) { setStatus('uiTextStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('uiTextStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 
 /* ── ТУМБЛЕРЫ ВИДИМОСТИ (show_*) ──────────────── */
@@ -263,7 +278,7 @@ async function saveToggles() {
     try {
         await _saveMulti(rows);
         setStatus('toggleStatus', '✓ СОХРАНЕНО — обнови сайт (Ctrl+Shift+R)', 'ok');
-    } catch (e) { setStatus('toggleStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('toggleStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 
 /* ── СЦЕНА: цвета + скорость/шум/зерно/насыщенность + живой превью ── */
@@ -337,7 +352,7 @@ async function saveScene() {
             ...SCENE_PRO.map(([id, key]) => ({ key, value: g(id) })),
         ]);
         setStatus('sceneStatus', '✓ СОХРАНЕНО — обнови сайт (Ctrl+Shift+R)', 'ok');
-    } catch (e) { setStatus('sceneStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('sceneStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 async function resetScene() {
     setStatus('sceneStatus', 'СБРОС...', 'busy');
@@ -347,7 +362,7 @@ async function resetScene() {
             .map(key => ({ key, value: '' })));
         loadSceneControls({});   /* пусто → дефолты */
         setStatus('sceneStatus', '✓ ВЕРНУЛ КРОВЬ — обнови сайт', 'ok');
-    } catch (e) { setStatus('sceneStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('sceneStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 
 /* живой превью: тот же жидкий шейдер, что на черепе (кость, тонированная палитрой) */
@@ -417,6 +432,17 @@ function initScenePreview() {
         renderer.render(scene, cam);
     })();
 
+    _syncPreview();
+}
+
+/* Обработчики контролов ОТДЕЛЬНО от WebGL-превью: раньше они висели внутри initScenePreview,
+   и если превью не стартовало (нет WebGL / канвас скрыт) — переставали работать ВСЕ слайдеры,
+   пипетки и live-превью в iframe. Теперь навешиваются всегда. Идемпотентно. */
+let _controlsBound = false;
+function bindSceneControls() {
+    if (_controlsBound) return;
+    _controlsBound = true;
+
     /* слайдеры/пипетки → лейбл + превью вживую */
     [1, 2, 3].forEach(n => {
         const el = document.getElementById('sceneColor' + n);
@@ -466,6 +492,7 @@ function initScenePreview() {
     _syncPreview();
 }
 function _syncPreview() {
+    _pushPreview();   /* live-превью в iframe не зависит от WebGL-канваса — толкаем всегда */
     if (!_preview) return;
     const g = id => document.getElementById(id);
     _preview.uni.u_c1.value.set(g('sceneColor1').value);
@@ -475,7 +502,6 @@ function _syncPreview() {
     _preview.uni.u_noise.value = parseFloat(g('sceneNoise').value);
     _preview.uni.u_grain.value = parseFloat(g('sceneGrain').value);
     _preview.uni.u_mix.value = parseFloat(g('sceneMix').value);
-    _pushPreview();   /* базовые контролы сцены → live-превью в iframe */
 }
 
 /* ── РЕЛИЗ ───────────────────────────────────── */
@@ -487,7 +513,7 @@ async function uploadReleaseCover() {
     const ext = file.name.split('.').pop() || 'jpg';
     const { error } = await _supabase.storage
         .from('stories').upload(`release-cover.${ext}`, file, { upsert: true, cacheControl: '0' });
-    if (error) { setStatus('releaseStatus', 'ERROR: ' + error.message, 'err'); return; }
+    if (error) { setStatus('releaseStatus', 'ERROR: ' + _errText(error), 'err'); return; }
     const url = `${SUPABASE_URL}/storage/v1/object/public/stories/release-cover.${ext}?v=${Date.now()}`;
     document.getElementById('fieldReleaseCover').value = url;
     setStatus('releaseStatus', '✓ ФАЙЛ ЗАГРУЖЕН — нажми «СОХРАНИТЬ»', 'ok');
@@ -505,7 +531,7 @@ async function saveRelease() {
             { key: 'release_btn_label', value: (document.getElementById('fieldReleaseBtnLabel')?.value || '').trim() },
         ]);
         setStatus('releaseStatus', '✓ РЕЛИЗ СОХРАНЁН', 'ok');
-    } catch (e) { setStatus('releaseStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('releaseStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 async function clearRelease() {
     setStatus('releaseStatus', 'ВЫКЛЮЧАЮ...', 'busy');
@@ -513,7 +539,7 @@ async function clearRelease() {
     try {
         await _saveMulti([{ key: 'release_status', value: 'disabled' }]);
         setStatus('releaseStatus', '✓ БЛОК ВЫКЛЮЧЕН', 'ok');
-    } catch (e) { setStatus('releaseStatus', 'ОШИБКА: ' + e.message, 'err'); }
+    } catch (e) { setStatus('releaseStatus', 'ОШИБКА: ' + _errText(e), 'err'); }
 }
 
 /* ── CRUD-СПИСКИ (фабрика: concerts / custom_buttons / …) ──────
@@ -612,7 +638,7 @@ function makeCrudList(cfg) {
             if (error) throw error;
             st('✓ СОХРАНЕНО', 'ok');
             await load();
-        } catch (e) { st('ОШИБКА: ' + e.message, 'err'); }
+        } catch (e) { st('ОШИБКА: ' + _errText(e), 'err'); }
     }
 
     async function nextPosition() {
@@ -641,7 +667,7 @@ function makeCrudList(cfg) {
                 }
             }
             await load();
-        } catch (e) { st('ОШИБКА: ' + e.message, 'err'); }
+        } catch (e) { st('ОШИБКА: ' + _errText(e), 'err'); }
     }
 
     async function toggleVisible(id, cur) {
@@ -649,7 +675,7 @@ function makeCrudList(cfg) {
             const { error } = await _supabase.from(cfg.table).update({ visible: !cur }).eq('id', id);
             if (error) throw error;
             await load();
-        } catch (e) { st('ОШИБКА: ' + e.message, 'err'); }
+        } catch (e) { st('ОШИБКА: ' + _errText(e), 'err'); }
     }
 
     async function del(id) {
@@ -659,7 +685,7 @@ function makeCrudList(cfg) {
             if (error) throw error;
             st('✓ УДАЛЕНО', 'ok');
             await load();
-        } catch (e) { st('ОШИБКА: ' + e.message, 'err'); }
+        } catch (e) { st('ОШИБКА: ' + _errText(e), 'err'); }
     }
 
     return { load, add };
@@ -691,7 +717,7 @@ async function addConcert() {
     if (!values.city) { setStatus('concertStatus', 'УКАЖИ ГОРОД', 'err'); return; }
     setStatus('concertStatus', 'ДОБАВЛЯЮ...', 'busy');
     const { error } = await _concertsCrud.add(values);
-    if (error) { setStatus('concertStatus', 'ОШИБКА: ' + error.message, 'err'); return; }
+    if (error) { setStatus('concertStatus', 'ОШИБКА: ' + _errText(error), 'err'); return; }
     ['newConcCity', 'newConcDate', 'newConcVenue', 'newConcPrice', 'newConcUrl']
         .forEach(id => document.getElementById(id).value = '');
     setStatus('concertStatus', '✓ КОНЦЕРТ ДОБАВЛЕН', 'ok');
@@ -719,7 +745,7 @@ async function addCustomButton() {
     if (!values.label || !values.url) { setStatus('customBtnStatus', 'ЗАПОЛНИ НАЗВАНИЕ И URL', 'err'); return; }
     setStatus('customBtnStatus', 'ДОБАВЛЯЮ...', 'busy');
     const { error } = await _buttonsCrud.add(values);
-    if (error) { setStatus('customBtnStatus', 'ОШИБКА: ' + error.message, 'err'); return; }
+    if (error) { setStatus('customBtnStatus', 'ОШИБКА: ' + _errText(error), 'err'); return; }
     ['newBtnLabel', 'newBtnUrl', 'newBtnIcon'].forEach(id => document.getElementById(id).value = '');
     setStatus('customBtnStatus', '✓ КНОПКА ДОБАВЛЕНА', 'ok');
     loadCustomButtons();
@@ -747,7 +773,7 @@ async function addPlatform() {
     if (!values.label) { setStatus('platformStatus', 'УКАЖИ НАЗВАНИЕ', 'err'); return; }
     setStatus('platformStatus', 'ДОБАВЛЯЮ...', 'busy');
     const { error } = await _platformsCrud.add(values);
-    if (error) { setStatus('platformStatus', 'ОШИБКА: ' + error.message, 'err'); return; }
+    if (error) { setStatus('platformStatus', 'ОШИБКА: ' + _errText(error), 'err'); return; }
     ['newPlatLabel', 'newPlatUrl', 'newPlatIcon', 'newPlatColor'].forEach(id => document.getElementById(id).value = '');
     setStatus('platformStatus', '✓ ПЛОЩАДКА ДОБАВЛЕНА', 'ok');
     loadPlatformsAdmin();

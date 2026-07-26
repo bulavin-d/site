@@ -108,6 +108,7 @@ async function loadContent() {
         data.forEach(r => { if (r.value !== null) _content[r.key] = r.value; });
     } catch (e) { console.warn('[BULAVIN] site_content недоступен:', e.message); }
     applyContent();
+    _contentReady = true; _armBirth();   /* цвета из базы получены */
     hidePreloader();   /* тексты/ссылки/релиз уже проставлены — можно показывать */
     loadConcerts();
     loadCustomButtons();
@@ -422,6 +423,57 @@ const _sceneUniforms = [];   /* {uTime, uC1, uC2, uC3} на каждый мат�
 let _underLight = null;   /* нижний «свет настроения» — красится в акцентный цвет сцены */
 let _heartGroup = null, _ashPoints = null, _splintScene = null;   /* ссылки для тумблеров show_* */
 let _applyScenePro = null;   /* ставится внутри IIFE сцены — расширенные параметры (Фаза 5) */
+
+/* ── «ЗАРОЖДЕНИЕ» ЦВЕТА ────────────────────────
+   Пока НЕ готовы одновременно (а) данные из базы и (б) модель черепа — кость нейтральная
+   (uMix = 0), нижний свет белый. Как только готово и то и другое — цвет плавно «проступает»
+   за BIRTH_MS. Это убирает вспышку дефолтного розового до подмены цветами из админки. */
+const BIRTH_MS = 1800;
+let _birthMix = 0;          /* 0 = чистая кость, 1 = палитра из базы */
+let _birthT0 = 0, _birthArmed = false, _birthDone = false;
+let _contentReady = false, _skullReady = false;
+let _mixTarget = 0.62, _c1Hex = '#ff0033';
+const _BONE_NEUTRAL = [232, 228, 218];
+
+function _armBirth() {
+    if (_birthArmed || !_contentReady || !_skullReady) return;
+    _birthArmed = true;   /* отсчёт стартует с ПЕРВОГО реального кадра (см. _birthUpdate):
+                             если вкладка в фоне, rAF заморожен — анимация не должна «утечь» */
+}
+function _birthLight() {
+    if (!_underLight) return;
+    const c = _hexToRgb(_c1Hex) || [255, 0, 51];
+    const n = _BONE_NEUTRAL, k = _birthMix;
+    _underLight.color.setRGB(
+        (n[0] + (c[0] - n[0]) * k) / 255,
+        (n[1] + (c[1] - n[1]) * k) / 255,
+        (n[2] + (c[2] - n[2]) * k) / 255);
+}
+/* uC1 (акцентные блики) — на шине он НЕ умножается на uMix, поэтому гасим его отдельно,
+   иначе металл успевает блеснуть дефолтным цветом до подмены из базы */
+function _birthAccent(s) {
+    if (!s || !s.uC1) return;
+    const c = _hexToRgb(_c1Hex) || [255, 0, 51];
+    const n = _BONE_NEUTRAL, k = _birthMix;
+    s.uC1.value.setRGB(
+        (n[0] + (c[0] - n[0]) * k) / 255,
+        (n[1] + (c[1] - n[1]) * k) / 255,
+        (n[2] + (c[2] - n[2]) * k) / 255);
+}
+/* зовётся каждый кадр из tick, пока цвет не «родился» */
+function _birthUpdate() {
+    if (_birthDone || !_birthArmed) return;
+    if (!_birthT0) _birthT0 = performance.now();   /* первый отрисованный кадр */
+    const t = Math.min(1, (performance.now() - _birthT0) / BIRTH_MS);
+    _birthMix = t * t * (3 - 2 * t);   /* smoothstep — мягкий вход и выход */
+    for (let i = 0; i < _sceneUniforms.length; i++) {
+        const s = _sceneUniforms[i];
+        if (s.uMix) s.uMix.value = _mixTarget * _birthMix;
+        _birthAccent(s);
+    }
+    _birthLight();
+    if (t >= 1) { _birthMix = 1; _birthDone = true; }
+}
 function applyScene(c) {
     const hexOr = (v, def) => (v && /^#[0-9a-fA-F]{6}$/.test(v.trim())) ? v.trim() : def;
     const num = (v, def) => { const n = parseFloat(v); return isFinite(n) ? n : def; };
@@ -433,16 +485,18 @@ function applyScene(c) {
     const noise = num(c.scene_noise, 1.0);
     const grain = num(c.scene_grain, 0.10);
     const mixv = num(c.scene_mix, 0.62);
-    if (_underLight) _underLight.color.set(c1);
+    _mixTarget = mixv;   /* целевая насыщенность; фактическая = _mixTarget * _birthMix */
+    _c1Hex = c1;
+    _birthLight();
     _sceneUniforms.forEach(s => {
         if (!s.uC1) return;
-        s.uC1.value.set(c1);
+        _birthAccent(s);   /* uC1 с учётом «зарождения» (после него = ровно c1) */
         s.uC2.value.set(c2);
         s.uC3.value.set(c3);
         if (s.uMetal) s.uMetal.value.set(cmetal);
         s.uSpeed.value = speed;
         s.uNoise.value = noise;
-        s.uMix.value = mixv;
+        s.uMix.value = mixv * _birthMix;   /* до «рождения» — 0, т.е. чистая кость */
         s.uGrain.value = s.isMetal ? Math.min(grain * 2.0, 0.5) : grain;
     });
     /* тумблеры 3D-элементов (ссылки могут быть ещё не готовы — тогда применится при их создании) */
@@ -614,6 +668,7 @@ gl_FragColor.rgb += (lg - 0.5) * uGrain;`);
         fitCamera();
         scene.fog.density = 0.55 / (R * 2.3);
         buildExtras();
+        _skullReady = true; _armBirth();   /* модель на сцене — можно «зарождать» цвет */
 
         /* шина Тигерштедта — те же координаты, металл */
         loader.load('/img/splint.glb', (g2) => {
@@ -751,6 +806,7 @@ gl_FragColor.rgb += (lg - 0.5) * uGrain;`);
         requestAnimationFrame(tick);
         const t = clock.getElapsedTime();
         for (let i = 0; i < _sceneUniforms.length; i++) _sceneUniforms[i].uTime.value = t;
+        _birthUpdate();   /* плавное проявление цвета после загрузки данных+модели */
         if (skull) {
             const idle = performance.now() - lastMove > 3500;
             const gx = idle ? Math.sin(t * 0.38) * 0.42 * swayMul : tx * mouseMul;
