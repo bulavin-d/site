@@ -565,10 +565,13 @@ float lfbm(vec2 p){ float v=0.0; float a=0.5; mat2 rot=mat2(0.8,0.6,-0.6,0.8);
 
     const METAL_CHUNK = `
 {
-    diffuseColor.rgb *= uMetal * 1.35;                 /* базовый оттенок шины (из админки) */
+    /* нижний порог: uMetal — это УМНОЖИТЕЛЬ, и чистый чёрный из админки обнулял шину
+       полностью (она пропадала на чёрном фоне). Не даём погасить её насмерть. */
+    vec3 mcol = max(uMetal, vec3(0.10));
+    diffuseColor.rgb *= mcol * 1.35;                   /* базовый оттенок шины (из админки) */
     float mf = lfbm(vLiq.xy*0.9*uNoise + uTime*0.30*uSpeed) / 0.9375;
-    vec3 cool = mix(vec3(0.72,0.80,0.95), uMetal, 0.4);
-    vec3 warm = mix(vec3(1.05,0.88,0.66), uMetal, 0.4);
+    vec3 cool = mix(vec3(0.72,0.80,0.95), mcol, 0.4);
+    vec3 warm = mix(vec3(1.05,0.88,0.66), mcol, 0.4);
     vec3 irid = mix(cool, warm, smoothstep(0.30, 0.70, mf));
     diffuseColor.rgb *= irid;
     diffuseColor.rgb += uC1 * smoothstep(0.72, 0.92, mf) * 0.35;
@@ -578,7 +581,10 @@ float lfbm(vec2 p){ float v=0.0; float a=0.5; mat2 rot=mat2(0.8,0.6,-0.6,0.8);
     function makeLiquidMat(kind) {
         const metal = kind === 'metal';
         const m = new THREE.MeshStandardMaterial(metal
-            ? { color: 0xd9dee6, roughness: 0.24, metalness: 0.78 }
+            /* metalness было 0.78 — при этом 78% цвета уходило в зеркалку, а отражать нечего
+               (envMap нет) → шина почти чёрная и цвет из админки не читался. 0.45 оставляет
+               металлический блик, но возвращает диффуз, который и красится через uMetal. */
+            ? { color: 0xd9dee6, roughness: 0.28, metalness: 0.45 }
             : { color: 0xd4d1c8, roughness: 0.5, metalness: 0.05 });
         if (!metal) boneMats.push(m);
         m.onBeforeCompile = (shader) => {
@@ -608,7 +614,10 @@ float lfbm(vec2 p){ float v=0.0; float a=0.5; mat2 rot=mat2(0.8,0.6,-0.6,0.8);
                     'vec4 diffuseColor = vec4( diffuse, opacity );' + (metal ? METAL_CHUNK : BONE_CHUNK))
                 .replace('#include <dithering_fragment>', `#include <dithering_fragment>
 float lg = lhash(gl_FragCoord.xy + vec2(fract(uTime)*371.0, fract(uTime*1.7)*713.0));
-gl_FragColor.rgb += (lg - 0.5) * uGrain;`);
+gl_FragColor.rgb += (lg - 0.5) * uGrain;` + (metal ? `
+/* собственное свечение шины: без карты окружения металл читается почти чёрным,
+   а проволока тонкая и наполовину скрыта зубами — подсвечиваем её цветом из админки */
+gl_FragColor.rgb += max(uMetal, vec3(0.10)) * 0.30;` : ''));
         };
         return m;
     }
