@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080808"><meta name="robots" content="noindex">
-<title>BULAVIN VPN</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="description" content="BULAVIN VPN для телефона и компьютера. Тарифы, подключение через Telegram и помощь с настройкой.">
+<title>Оплата прервана · BULAVIN VPN</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080808;color:#fafafa;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
@@ -13,25 +19,19 @@ h2{font-size:26px;line-height:1.2;letter-spacing:-.03em;outline:0}
 p,li{color:#c1c1c1;margin-top:12px}
 strong{color:white}
 section{margin:34px 0 25px}
-.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid #292929;font-size:15px}
-.row:first-child{border-top:1px solid #292929}
-.row span{color:#aaa}.row b{font-weight:500;text-align:right}
 button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;text-decoration:none;touch-action:manipulation}
 .cta,.link,.topline,.topline button{display:flex;align-items:center;justify-content:center}
 .cta,.link{width:100%;min-height:48px;text-align:center;gap:8px}
 .cta{background:#f5f5f5;color:#111;font-weight:600;border-radius:13px;padding:14px 12px;min-height:54px}
 .link{color:#ccc;font-size:15px;margin-top:5px}
-.cta:hover{background:#e4e4e4}.link:hover,footer button:hover{color:white}
+.cta:hover{background:#e4e4e4}.link:hover,footer button:hover,footer a:hover{color:white}
 footer{margin-top:28px;color:#929292;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
-footer button{color:#bdbdbd;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+footer button,footer a{color:#bdbdbd;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 dialog{background:#151515;color:inherit;border:1px solid #333;border-radius:20px;padding:0;max-height:92dvh;width:min(94%,460px);overscroll-behavior:contain}
 dialog::backdrop{background:#000b}body:has(dialog[open]){overflow:hidden}
 .sheet{padding:10px 24px 24px}.topline{justify-content:space-between;color:#bbb;font-size:14px;margin:0 -10px 18px}
 .topline button{width:44px;height:44px}#back{transform:rotate(180deg)}
 .arr{width:20px;height:20px}.ext{transform:rotate(-45deg)}
-.choice,.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0}
-select{max-width:65%;padding:9px 5px;font:inherit;background:#202020;border:1px solid #444;border-radius:8px;min-height:44px}
-input{width:20px;height:20px;accent-color:#eee;flex-shrink:0}
 ol{padding-left:22px}small{display:block;color:#bbb;margin:18px 0;font-size:14px}dialog .cta{margin-top:22px}
 @media(max-width:520px){dialog{margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0}.sheet{padding:10px 20px calc(22px + env(safe-area-inset-bottom))}}
 
@@ -53,160 +53,50 @@ section{margin:28px 0 24px}
 #saving{display:block;margin-top:6px;min-height:23px;color:#f1a9b7;font-size:15px;line-height:23px;font-weight:500}
 #saving.standard{color:#aaa6a8;font-weight:400}
 #trial{font-size:14px;line-height:1.45;margin:18px 0 0;color:#c4c1c2}
-#trial button{font-size:inherit;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#786f73}
+
 section{margin-bottom:16px}
 footer{margin-top:14px}
-.toggle{align-items:flex-start}.toggle input{margin:3px 0 0}
+
 :focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-width:360px){main{padding:25px 16px}#trial{font-size:13px}#basis{font-size:19px}footer{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.durations::after{transition:none}}
-</style></head>
+
+html{background:#080808}
+body{min-height:100vh}
+button,a,select{-webkit-tap-highlight-color:transparent}
+footer{gap:0 12px;justify-content:space-between}
+footer a{display:inline-flex;align-items:center}
+footer a,footer button{font-size:13px;white-space:nowrap;text-decoration:none}
+footer a:hover,footer button:hover{text-decoration:underline}
+.sheet{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+dialog p,dialog li{font-size:15px}
+dialog h3{margin:22px 0 0;font-size:16px;letter-spacing:-.01em}
+dialog h3+p{margin-top:5px}
+dialog p a{text-decoration:underline;text-underline-offset:3px}
+.cta:active{background:#dcdcdc}
+.result h1{max-width:13em}
+.result p{margin:16px 0 26px}
+.result .mark{display:block;font-size:14px;font-weight:550;color:#e8a0ae;margin-bottom:24px}
+.choice{display:flex;align-items:center;justify-content:space-between;margin:22px 0;gap:8px;color:#ccc}
+select{padding:10px;min-height:44px;background:#202020;border:1px solid #444;border-radius:9px;color:#fff;font:inherit}
+.links{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.links a{color:#fff;padding:10px 0;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:390px){footer{gap:0 6px}footer a,footer button{font-size:12px}}
+@media(max-width:340px){footer{justify-content:center;gap:0 16px}}
+@media(max-height:680px){main{padding-block:22px}footer{margin-top:4px}section{margin-top:20px}.offer{margin-top:19px}}
+</style>
+</head>
 <body>
 <canvas id="vinyl" aria-hidden="true"></canvas>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol></svg>
-<main>
-<h1>BULAVIN VPN</h1>
-<p>Для телефона и компьютера. До 3 устройств.</p>
-<section aria-label="Тариф">
-<div class="term"><span id="months">Срок подписки</span><b id="period"></b></div>
-<div class="durations" role="group" aria-labelledby="months">
-<button data-months="1" aria-label="1 месяц">1</button>
-<button data-months="2" aria-label="2 месяца">2</button>
-<button data-months="3" aria-label="3 месяца">3</button>
-<button data-months="4" aria-label="4 месяца">4</button>
-<button data-months="5" aria-label="5 месяцев">5</button>
-<button data-months="6" aria-label="6 месяцев">6</button>
-</div>
-<div class="offer" aria-live="polite" aria-atomic="true">
-<div class="price"><strong id="total"></strong><del id="basis" hidden></del></div>
-<span id="saving"></span>
-</div>
-<p id="trial">3 дня бесплатно с картой · <button data-go="terms">Автопродление</button></p>
-</section>
-<button class="cta" data-go="start">Как подключиться</button>
-<button class="link" data-go="have">У меня уже есть ссылка</button>
-<footer><button data-go="terms">Условия подписки</button><span>Продажи закрыты</span></footer>
-</main>
-<dialog aria-labelledby="dtitle">
-<div class="sheet">
-<div class="topline"><button id="back" aria-label="Назад"><svg class="arr"><use href="#arrow"/></svg></button><span id="step"></span><button id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="23" height="23"><path d="M5 5l14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button></div>
-<div id="content"></div>
-</div>
-</dialog>
-<script>function $(s){return document.querySelector(s)}
-const dlg=$('dialog'),content=$('#content'),back=$('#back');
-const devices=['iPhone / iPad','Android','Windows','Mac'];
-const ua=navigator.userAgent;
-const guessed=/Android/i.test(ua)?1:/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(ua)&&navigator.maxTouchPoints>1)?0:/Mac/i.test(ua)?3:/Win/i.test(ua)?2:0;
-let device=guessed, alt=false,hasLink=false,stage='',historySteps=[],lastChoice=guessed;
-const ext=' target="_blank" rel="noopener noreferrer"';
-const arrow='<svg class="arr" aria-hidden="true"><use href="#arrow"/></svg>';
-function action(label,dest,kind='cta'){return '<button class="'+kind+'" data-do="'+dest+'">'+label+(kind==='cta'?arrow:'')+'</button>'}
-function download(text,url){return '<a class="cta" href="'+url+'"'+ext+'>'+text+arrow.replace('arr','arr ext')+'</a>'}
-function choice(){return '<label class="choice">Устройство<select id="device">'+devices.map((d,i)=>'<option value="'+i+'"'+(device===i?' selected':'')+'>'+d+'</option>').join('')+'</select></label>'}
-function list(...lines){return '<ol>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ol>'}
-function display(which,push=true,focus=true){
- if(stage&&push)historySteps.push({stage,device,alt,hasLink});
- stage=which;
- if(stage==='another')alt=true;
- if(stage==='standard')alt=false;
- const app=alt?'INCY':'Happ', apple=device===0||device===3, platform=devices[device],store=apple?'App Store':device===1?'Google Play':'сайте Happ';
- const mainUrl=apple?'https://apps.apple.com/app/id6504287215':device===1?'https://play.google.com/store/apps/details?id=com.happproxy':'https://happ.info/';
- const incUrl='https://apps.apple.com/app/id6756943388';
- const step=stage==='terms'?'Условия на сайте':stage==='blocked'?'Установка':stage==='trouble'?'Помощь':'Шаг '+(stage==='link'?2:stage==='insert'?3:1)+' из 3';
- $('#step').textContent=step;back.style.visibility=historySteps.length?'visible':'hidden';
- let title,body;
- if(stage==='terms'){
- title='3 дня бесплатно с картой';
- body='<p>Стоимость за '+plan.days+' дней — '+rub(plan.total)+'. Пробный период начнётся после привязки карты и согласия на автоплатежи.</p><label class="toggle"><input id="renew" type="checkbox"><span>Согласен на списание через 3 дня и далее каждые '+plan.days+' дней.</span></label><p id="bill" aria-live="polite"></p><small>Отмена в личном кабинете. Сейчас это пример. Карта не привязывается, списаний нет.</small>'+action('Как подключиться','start');
- }else if(stage==='blocked'){
- title='Если приложение недоступно';
- body='<p>Пока не запускай пробный период и не оплачивай подписку. Можно проверить другое устройство или уточнить установку в разделе «Помощь» бота.</p><p>Укажи устройство и регион магазина. Не отправляй ссылку на подписку или данные карты.</p>'+action('Выбрать устройство','choose')+action('Закрыть','close','link');
- }else if(stage==='trouble'){
- title='Профиль не появился?';
- body=list('В Telegram заново нажми «Получить ссылку» → «Скопировать».','Сразу вернись в '+app+' и разреши вставку из буфера, если появится запрос.','Если профиль уже есть, обнови его кнопкой ↻. Проверь срок подписки и лимит устройств в боте.')+action('Вернуться к инструкции','back');
- }else if(stage==='link'){
- title='Получи личную ссылку';
- body='<p>Она свяжет твою подписку с приложением '+app+'.</p>'+list('Открой бот <strong>BULAVIN VPN</strong> в Telegram на этом устройстве.','После активации пробного доступа открой «Моя подписка».','Нажми <strong>«Получить ссылку» → «Скопировать»</strong>.')+'<small class="notice">Предпросмотр. Бот пока не выдаёт доступ. Ниже можно посмотреть последний шаг.</small>'+action('Как вставить ссылку','insert');
- }else if(stage==='insert'){
- title='Включи VPN';
- body='<p>'+platform+' · '+app+'</p>'+list(alt?'В INCY открой «Подключение» и нажми <strong>«Вставить»</strong>.':'Открой Happ. Нажми <strong>«+» → «Из буфера»</strong>. Если появится запрос, разреши вставку.','Выбери сервер в списке <strong>BULAVIN VPN</strong> и нажми круглую кнопку включения.',device===2?'Если Windows запросит разрешение для приложения, проверь его название. Дождись подключения и открой любой сайт.':'При первом подключении разреши приложению добавить VPN. Дождись подключения и проверь, открываются ли сайты.')+action('Понятно','close')+action('Профиль не появился','trouble','link');
- }else{
- title=hasLink?'Где вставить ссылку?':alt?'Попробуй INCY':'Установи приложение';
- const intro=hasLink?'Выбери устройство и приложение, в котором будешь включать VPN.':alt?'Это другое приложение для подключения по ссылке. Проверь, доступно ли оно в твоём App Store.':'Через Happ ты будешь включать и выключать VPN. Личную ссылку для него получишь в Telegram.';
- body='<p>'+intro+'</p>'+choice();
- if(hasLink){
- body+=action('У меня Happ','happ')+(apple?action('У меня INCY','incy','link'):'')+action('Приложения ещё нет','start','link');
- }else{
- body+=device===2?'<p>На сайте Happ выбери «Download» → «Windows» и установи версию для своего компьютера.</p>':'';
- body+=download(device===2?'На сайт Happ':app+' в '+store,alt?incUrl:mainUrl);
- body+=alt?'<small class="notice">Запасной вариант для теста. Совместимость с BULAVIN VPN ещё проверяется. Пока не оплачивай подписку.</small>':'';
- body+=action(app+' уже есть','link','link');
- body+=action(apple&&!alt?'Нет Happ в App Store?':alt?'INCY тоже нет в магазине':'Не получается установить',apple&&!alt?'another':'blocked','link');
- }
- }
- content.innerHTML='<h2 id="dtitle" tabindex="-1">'+title+'</h2>'+body;
- dlg.scrollTop=0;
- if(which==='terms'){
- const renew=$('#renew'),bill=$('#bill');
- renew.onchange=()=>bill.textContent=renew.checked?'Если отменить подписку до первого платежа, списания не будет.':'Без согласия на автоплатежи пробный период с картой не начнётся.';
- renew.onchange()
- }
- if($('#device'))$('#device').onchange=e=>{lastChoice=device=Number(e.target.value);alt=false;display('standard',false,false);$('#device').focus({preventScroll:true})};
- if(focus)$('#dtitle').focus({preventScroll:true})
-}
-function previous(){
- const p=historySteps.pop();if(!p)return;
- device=p.device;alt=p.alt;hasLink=p.hasLink;display(p.stage,false)
-}
-function begin(id){
- stage='';historySteps=[];alt=id==='ios';device=alt?0:lastChoice;hasLink=id==='have';
- if(!dlg.open)dlg.showModal();
- display(id==='terms'?'terms':alt?'another':'standard',false);
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)begin(b.dataset.go)});
-dlg.onclick=e=>{
- if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)dlg.close();return}
- const a=e.target.closest('[data-do]')?.dataset.do;
- if(!a)return;
- if(a==='close')dlg.close();
- else if(a==='back')previous();
- else if(a==='start'||a==='choose'){begin('start');if(a==='choose')$('#device').focus()}
- else if(a==='happ'||a==='incy'){alt=a==='incy';display('insert')}
- else display(a)
-};
-$('#close').onclick=()=>dlg.close();
-back.onclick=previous;
+<main class="result">
+   <span class="mark">BULAVIN VPN</span>
+   <h1>Оплата прервана</h1>
+   <p>Если списания не было, можно вернуться к тарифам. Если деньги списались, проверь «Моя подписка» в Telegram и обратись в поддержку до повторной оплаты.</p>
+   <a class="cta" rel="noreferrer" href="https://t.me/bulavinvpn_bot"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M20.8 3.6 2.9 10.5c-1.2.48-1.18 1.16-.2 1.46l4.62 1.45 10.66-6.69c.47-.29.88-.13.53.19l-8.76 7.94-.33 4.71c.49 0 .7-.21.97-.47l2.24-2.17 4.66 3.43c.86.47 1.47.22 1.69-.8l3.07-14.47c.31-1.27-.47-1.85-1.25-1.48Z"/></svg> Открыть бота</a>
+   <a class="link" href="../">К тарифам</a>
+   <a class="link" href="https://t.me/bulavind" rel="noreferrer">Поддержка</a>
+ </main>
 
-
-const totals = Object.freeze([249,468,657,872,1088,1304])
-function quote(months) {
-  if (!Number.isInteger(months) || months < 1 || months > totals.length) throw RangeError('Срок от 1 до 6 месяцев')
-  const total = totals[months-1]
-  return { months, days:30*months, rate:total/months, total, saved:months*totals[0]-total }
-}
-
-const rub=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
-let plan;
-function pick(n){
- plan=quote(n);
- for(const btn of document.querySelectorAll('[data-months]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.months)===n));
- $('.durations').style.setProperty('--pos',((n-1)*100)+'%');
- const term=n+(n===1?' месяц':n<5?' месяца':' месяцев');
- $('#period').textContent=term;
- $('#total').textContent=rub(plan.total);
- $('#total').setAttribute('aria-label',rub(plan.total)+' за '+term);
- const original=$('#basis');
- original.hidden=!plan.saved;
- original.textContent=plan.saved?rub(totals[0]*n):'';
- original.setAttribute('aria-label','При помесячной оплате '+original.textContent);
- const saving=$('#saving');
- saving.className=plan.saved?'':'standard';
- saving.textContent=plan.saved?'Экономия '+rub(plan.saved):'За месяц';
-}
-for(const btn of document.querySelectorAll('[data-months]'))btn.onclick=()=>pick(Number(btn.dataset.months));
-pick(1);
-</script>
 <script>
 /* Vinyl grooves printed in burgundy ink. Repaint only when the viewport changes. */
 (()=>{
@@ -254,4 +144,7 @@ pick(1);
  paint();
  window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(paint)},{passive:true})
 })();
-</script></body></html>
+
+</script>
+</body>
+</html>
